@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Maker Pro</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --border: #e2e8f0;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #eef4ff 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 32px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .actions button {
+      border: none;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .actions .primary { background: var(--accent); color: white; }
+    .actions .secondary { background: #eef2ff; color: #3730a3; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fbfdff;
+    }
+
+    .panel-header h2 { margin: 0; font-size: 18px; }
+
+    .panel-body { padding: 18px 20px 24px; }
+
+    .section { margin-bottom: 16px; }
+    .section h3 { margin: 0 0 10px; font-size: 16px; color: var(--accent); }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label { font-size: 13px; font-weight: 600; color: #334155; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fcfdff;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+
+    .row-inline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--accent);
+      padding: 8px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .card-list {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fcfdff;
+      margin-bottom: 10px;
+    }
+
+    .card-list .row-inline { margin-bottom: 8px; }
+
+    .preview { padding: 24px; }
+    .resume {
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      background: white;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.02);
+    }
+
+    .resume-header {
+      background: linear-gradient(120deg, #0f172a 0%, #1d4ed8 100%);
+      color: white;
+      padding: 28px 32px;
+    }
+
+    .resume-header h2 { margin: 0 0 8px; font-size: 30px; }
+    .resume-header .role { font-size: 16px; opacity: 0.95; margin-bottom: 8px; }
+    .contact-row { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; opacity: 0.95; }
+
+    .resume-body { padding: 26px 32px 32px; }
+    .resume-section { margin-bottom: 18px; }
+    .resume-section h3 {
+      margin: 0 0 8px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--accent-soft);
+      color: #1e3a8a;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .summary { color: #475569; line-height: 1.6; }
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-tag {
+      background: var(--accent-soft);
+      color: #1d4ed8;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @media print {
+      body { background: white; }
+      .hero, .panel:first-child { display: none !important; }
+      .app { padding: 0; }
+      .grid { display: block; }
+      .panel.preview { padding: 0; border: none; box-shadow: none; }
+      .resume { border: none; box-shadow: none; }
+      .resume-header, .resume-body { padding-left: 20px; padding-right: 20px; }
+    }
+
+    .entry { margin-bottom: 12px; }
+    .entry-title { font-weight: 700; color: #0f172a; }
+    .entry-sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .entry p { margin: 6px 0 0; color: #334155; line-height: 1.5; }
+    ul { margin: 6px 0 0 18px; padding: 0; color: #334155; }
+    li { margin-bottom: 4px; }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .app { padding: 14px; }
+      .hero { flex-direction: column; align-items: flex-start; }
+      .field-grid { grid-template-columns: 1fr; }
+      .resume-header, .resume-body { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="hero">
+      <div>
+        <h1>CV Maker Pro</h1>
+        <p>Create a polished, professional resume in minutes.</p>
+      </div>
+      <div class="actions">
+        <button class="secondary" onclick="resetForm()">Reset</button>
+        <button class="primary" onclick="handlePrintOrDownload()">Print / Download</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Resume Builder</h2>
+          <span>Live Preview</span>
+        </div>
+        <div class="panel-body">
+          <div class="section">
+            <h3>Personal Details</h3>
+            <div class="field-grid">
+              <div class="field full">
+                <label for="name">Full Name</label>
+                <input id="name" placeholder="Ava Carter" />
+              </div>
+              <div class="field">
+                <label for="role">Professional Title</label>
+                <input id="role" placeholder="UX Designer" />
+              </div>
+              <div class="field">
+                <label for="phone">Phone</label>
+                <input id="phone" placeholder="+1 234 567 890" />
+              </div>
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" placeholder="ava@email.com" />
+              </div>
+              <div class="field">
+                <label for="location">Location</label>
+                <input id="location" placeholder="New York, USA" />
+              </div>
+              <div class="field">
+                <label for="website">Website</label>
+                <input id="website" placeholder="www.avacarter.com" />
+              </div>
+              <div class="field full">
+                <label for="summary">Professional Summary</label>
+                <textarea id="summary" placeholder="Write a concise summary of your experience, strengths, and career goals."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="row-inline">
+              <h3>Skills</h3>
+            </div>
+            <div class="field full">
+              <label for="skills">Add Skills</label>
+              <textarea id="skills" placeholder="Example: UI/UX, Figma, HTML, CSS, JavaScript, React, Team Leadership"></textarea>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="row-inline">
+              <h3>Work Experience</h3>
+              <button class="chip-btn" onclick="addExperience()">+ Add Experience</button>
+            </div>
+            <div id="experienceList"></div>
+          </div>
+
+          <div class="section">
+            <div class="row-inline">
+              <h3>Education</h3>
+              <button class="chip-btn" onclick="addEducation()">+ Add Education</button>
+            </div>
+            <div id="educationList"></div>
+          </div>
+
+          <div class="section">
+            <div class="row-inline">
+              <h3>Projects</h3>
+              <button class="chip-btn" onclick="addProject()">+ Add Project</button>
+            </div>
+            <div id="projectList"></div>
+          </div>
+
+          <div class="section">
+            <div class="row-inline">
+              <h3>Certifications</h3>
+              <button class="chip-btn" onclick="addCertification()">+ Add Certification</button>
+            </div>
+            <div id="certificationList"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel preview">
+        <div class="resume" id="resumePreview"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const defaultData = {
+      name: "Ava Carter",
+      role: "Senior Product Designer",
+      phone: "+1 234 567 890",
+      email: "ava.carter@email.com",
+      location: "New York, USA",
+      website: "www.avacarter.com",
+      summary: "Creative and detail-oriented product designer with 7+ years of experience building user-centered digital experiences for SaaS and e-commerce brands. Skilled in research, interaction design, design systems, and cross-functional collaboration.",
+      skills: "UI/UX, Figma, Adobe XD, HTML, CSS, JavaScript, React, Design Systems, User Research",
+      experience: [
+        {
+          company: "Northstar Labs",
+          role: "Senior Product Designer",
+          start: "2021",
+          end: "Present",
+          location: "Remote",
+          details: "Led end-to-end design for a B2B analytics platform, improved onboarding conversion by 22%, and created a scalable design system used across 5 product squads."
+        },
+        {
+          company: "BrightWorks Studio",
+          role: "UX Designer",
+          start: "2018",
+          end: "2021",
+          location: "New York, USA",
+          details: "Designed responsive web experiences for clients in fintech and healthcare, partnered with developers to ship polished products, and conducted usability testing with measurable improvements."
+        }
+      ],
+      education: [
+        {
+          school: "State University",
+          degree: "B.Sc. in Interaction Design",
+          start: "2014",
+          end: "2018",
+          details: "Graduated with honors and focused on human-computer interaction, visual design, and prototyping."
+        }
+      ],
+      projects: [
+        {
+          name: "Insight Dashboard",
+          link: "github.com/avacarter/insight-dashboard",
+          description: "Built a data visualization dashboard that helped teams monitor KPIs and simplify reporting."
+        }
+      ],
+      certifications: [
+        {
+          name: "Google UX Design Certificate",
+          issuer: "Google",
+          year: "2022"
+        }
+      ]
+    };
+
+    const state = JSON.parse(JSON.stringify(defaultData));
+
+    const elements = {
+      name: document.getElementById('name'),
+      role: document.getElementById('role'),
+      phone: document.getElementById('phone'),
+      email: document.getElementById('email'),
+      location: document.getElementById('location'),
+      website: document.getElementById('website'),
+      summary: document.getElementById('summary'),
+      skills: document.getElementById('skills')
+    };
+
+    const lists = {
+      experience: document.getElementById('experienceList'),
+      education: document.getElementById('educationList'),
+      projects: document.getElementById('projectList'),
+      certifications: document.getElementById('certificationList')
+    };
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function bindInputs() {
+      Object.entries(elements).forEach(([key, el]) => {
+        el.value = state[key] || '';
+        if (el.dataset.bound === 'true') return;
+        el.addEventListener('input', (e) => {
+          state[key] = e.target.value;
+          renderResume();
+        });
+        el.dataset.bound = 'true';
+      });
+    }
+
+    function renderFormLists() {
+      renderList('experience', state.experience, createExperienceCard, lists.experience);
+      renderList('education', state.education, createEducationCard, lists.education);
+      renderList('projects', state.projects, createProjectCard, lists.projects);
+      renderList('certifications', state.certifications, createCertificationCard, lists.certifications);
+    }
+
+    function renderList(key, items, cardFactory, container) {
+      container.innerHTML = '';
+      if (!items.length) {
+        container.innerHTML = '<div class="card-list">No entries yet.</div>';
+        return;
+      }
+      items.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'card-list';
+        card.innerHTML = cardFactory(item, index, key);
+        container.appendChild(card);
+      });
+    }
+
+    function createExperienceCard(item, index) {
+      return `
+        <div class="row-inline">
+          <strong>Experience ${index + 1}</strong>
+          <button class="chip-btn" onclick="removeItem('experience', ${index})">Remove</button>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>Company</label><input value="${escapeHtml(item.company)}" data-key="company" data-group="experience" data-index="${index}" /></div>
+          <div class="field"><label>Role</label><input value="${escapeHtml(item.role)}" data-key="role" data-group="experience" data-index="${index}" /></div>
+          <div class="field"><label>Start</label><input value="${escapeHtml(item.start)}" data-key="start" data-group="experience" data-index="${index}" /></div>
+          <div class="field"><label>End</label><input value="${escapeHtml(item.end)}" data-group="experience" data-key="end" data-index="${index}" /></div>
+          <div class="field"><label>Location</label><input value="${escapeHtml(item.location)}" data-group="experience" data-key="location" data-index="${index}" /></div>
+          <div class="field full"><label>Responsibilities</label><textarea data-group="experience" data-key="details" data-index="${index}">${escapeHtml(item.details)}</textarea></div>
+        </div>`;
+    }
+
+    function createEducationCard(item, index) {
+      return `
+        <div class="row-inline">
+          <strong>Education ${index + 1}</strong>
+          <button class="chip-btn" onclick="removeItem('education', ${index})">Remove</button>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>School</label><input value="${escapeHtml(item.school)}" data-group="education" data-key="school" data-index="${index}" /></div>
+          <div class="field"><label>Degree</label><input value="${escapeHtml(item.degree)}" data-group="education" data-key="degree" data-index="${index}" /></div>
+          <div class="field"><label>Start</label><input value="${escapeHtml(item.start)}" data-group="education" data-key="start" data-index="${index}" /></div>
+          <div class="field"><label>End</label><input value="${escapeHtml(item.end)}" data-group="education" data-key="end" data-index="${index}" /></div>
+          <div class="field full"><label>Highlights</label><textarea data-group="education" data-key="details" data-index="${index}">${escapeHtml(item.details)}</textarea></div>
+        </div>`;
+    }
+
+    function createProjectCard(item, index) {
+      return `
+        <div class="row-inline">
+          <strong>Project ${index + 1}</strong>
+          <button class="chip-btn" onclick="removeItem('projects', ${index})">Remove</button>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>Name</label><input value="${escapeHtml(item.name)}" data-group="projects" data-key="name" data-index="${index}" /></div>
+          <div class="field"><label>Link</label><input value="${escapeHtml(item.link)}" data-group="projects" data-key="link" data-index="${index}" /></div>
+          <div class="field full"><label>Description</label><textarea data-group="projects" data-key="description" data-index="${index}">${escapeHtml(item.description)}</textarea></div>
+        </div>`;
+    }
+
+    function createCertificationCard(item, index) {
+      return `
+        <div class="row-inline">
+          <strong>Certification ${index + 1}</strong>
+          <button class="chip-btn" onclick="removeItem('certifications', ${index})">Remove</button>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>Name</label><input value="${escapeHtml(item.name)}" data-group="certifications" data-key="name" data-index="${index}" /></div>
+          <div class="field"><label>Issuer</label><input value="${escapeHtml(item.issuer)}" data-group="certifications" data-key="issuer" data-index="${index}" /></div>
+          <div class="field"><label>Year</label><input value="${escapeHtml(item.year)}" data-group="certifications" data-key="year" data-index="${index}" /></div>
+        </div>`;
+    }
+
+    function addExperience() {
+      state.experience.push({ company: '', role: '', start: '', end: '', location: '', details: '' });
+      renderFormLists();
+      renderResume();
+    }
+
+    function addEducation() {
+      state.education.push({ school: '', degree: '', start: '', end: '', details: '' });
+      renderFormLists();
+      renderResume();
+    }
+
+    function addProject() {
+      state.projects.push({ name: '', link: '', description: '' });
+      renderFormLists();
+      renderResume();
+    }
+
+    function addCertification() {
+      state.certifications.push({ name: '', issuer: '', year: '' });
+      renderFormLists();
+      renderResume();
+    }
+
+    function removeItem(group, index) {
+      state[group].splice(index, 1);
+      renderFormLists();
+      renderResume();
+    }
+
+    function handleListInput(event) {
+      if (event.target.matches('input, textarea')) {
+        const { group, key, index } = event.target.dataset;
+        if (group && key && index !== undefined) {
+          state[group][index][key] = event.target.value;
+          renderResume();
+        }
+      }
+    }
+
+    function handlePrintOrDownload() {
+      window.print();
+      downloadResumeHtml();
+    }
+
+    function downloadResumeHtml() {
+      const preview = document.getElementById('resumePreview').innerHTML;
+      const filename = (state.name || 'resume').toLowerCase().replace(/\s+/g, '-') + '.html';
+      const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(state.name || 'Resume')}</title>
+  <style>
+    body { font-family: Inter, Arial, sans-serif; margin: 0; padding: 24px; color: #172033; background: white; }
+    .resume { border: 1px solid #e2e8f0; border-radius: 24px; overflow: hidden; }
+    .resume-header { background: linear-gradient(120deg, #0f172a 0%, #1d4ed8 100%); color: white; padding: 28px 32px; }
+    .resume-header h2 { margin: 0 0 8px; font-size: 30px; }
+    .resume-header .role { font-size: 16px; opacity: 0.95; margin-bottom: 8px; }
+    .contact-row { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; opacity: 0.95; }
+    .resume-body { padding: 26px 32px 32px; }
+    .resume-section { margin-bottom: 18px; }
+    .resume-section h3 { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid #dbeafe; color: #1e3a8a; font-size: 16px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .summary { color: #475569; line-height: 1.6; }
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-tag { background: #dbeafe; color: #1d4ed8; padding: 6px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .entry { margin-bottom: 12px; }
+    .entry-title { font-weight: 700; color: #0f172a; }
+    .entry-sub { color: #64748b; font-size: 13px; margin-top: 3px; }
+    .entry p { margin: 6px 0 0; color: #334155; line-height: 1.5; }
+    ul { margin: 6px 0 0 18px; padding: 0; color: #334155; }
+    li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="resume">${preview}</div>
+</body>
+</html>`;
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderResume() {
+      const skills = (state.skills || '').split(',').map(s => s.trim()).filter(Boolean);
+      const resume = document.getElementById('resumePreview');
+      resume.innerHTML = `
+        <div class="resume-header">
+          <h2>${escapeHtml(state.name || 'Your Name')}</h2>
+          <div class="role">${escapeHtml(state.role || 'Your Professional Title')}</div>
+          <div class="contact-row">
+            <span>${escapeHtml(state.phone || '')}</span>
+            <span>${escapeHtml(state.email || '')}</span>
+            <span>${escapeHtml(state.location || '')}</span>
+            <span>${escapeHtml(state.website || '')}</span>
+          </div>
+        </div>
+        <div class="resume-body">
+          <div class="resume-section">
+            <h3>Summary</h3>
+            <div class="summary">${escapeHtml(state.summary || 'Add a short professional summary here.')}</div>
+          </div>
+
+          <div class="resume-section">
+            <h3>Skills</h3>
+            <div class="skills-wrap">
+              ${skills.length ? skills.map(skill => `<span class="skill-tag">${escapeHtml(skill)}</span>`).join('') : '<span class="summary">Add your skills here.</span>'}
+            </div>
+          </div>
+
+          <div class="resume-section">
+            <h3>Experience</h3>
+            ${state.experience.length ? state.experience.map(exp => `
+              <div class="entry">
+                <div class="entry-title">${escapeHtml(exp.role || 'Role')}</div>
+                <div class="entry-sub">${escapeHtml(exp.company || 'Company')} • ${escapeHtml(exp.start || '')} - ${escapeHtml(exp.end || '')} • ${escapeHtml(exp.location || '')}</div>
+                <p>${escapeHtml(exp.details || 'Add your key responsibilities and achievements.')}</p>
+              </div>
+            `).join('') : '<div class="summary">Add work experience.</div>'}
+          </div>
+
+          <div class="resume-section">
+            <h3>Education</h3>
+            ${state.education.length ? state.education.map(ed => `
+              <div class="entry">
+                <div class="entry-title">${escapeHtml(ed.degree || 'Degree')}</div>
+                <div class="entry-sub">${escapeHtml(ed.school || 'School')} • ${escapeHtml(ed.start || '')} - ${escapeHtml(ed.end || '')}</div>
+                <p>${escapeHtml(ed.details || 'Add academic highlights.')}</p>
+              </div>
+            `).join('') : '<div class="summary">Add education details.</div>'}
+          </div>
+
+          <div class="resume-section">
+            <h3>Projects</h3>
+            ${state.projects.length ? state.projects.map(project => `
+              <div class="entry">
+                <div class="entry-title">${escapeHtml(project.name || 'Project Name')}</div>
+                <div class="entry-sub">${escapeHtml(project.link || '')}</div>
+                <p>${escapeHtml(project.description || 'Describe your project impact.')}</p>
+              </div>
+            `).join('') : '<div class="summary">Add projects.</div>'}
+          </div>
+
+          <div class="resume-section">
+            <h3>Certifications</h3>
+            ${state.certifications.length ? state.certifications.map(cert => `
+              <div class="entry">
+                <div class="entry-title">${escapeHtml(cert.name || 'Certification Name')}</div>
+                <div class="entry-sub">${escapeHtml(cert.issuer || '')} • ${escapeHtml(cert.year || '')}</div>
+              </div>
+            `).join('') : '<div class="summary">Add certifications.</div>'}
+          </div>
+        </div>`;
+    }
+
+    function resetForm() {
+      Object.assign(state, JSON.parse(JSON.stringify(defaultData)));
+      bindInputs();
+      renderFormLists();
+      renderResume();
+      document.querySelectorAll('input, textarea').forEach(el => {
+        if (el.dataset.group) return;
+      });
+    }
+
+    document.addEventListener('input', handleListInput);
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('chip-btn')) return;
+    });
+
+    bindInputs();
+    renderFormLists();
+    renderResume();
+  </script>
+</body>
+</html>
